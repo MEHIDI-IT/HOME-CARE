@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#5A1229">
+<title>Equipment Manager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ===== SPLASH / LOCK SCREEN ===== -->
+<div id="lockScreen" class="lock-screen hidden">
+  <div class="lock-card">
+    <div class="lock-badge">⚙</div>
+    <h2 data-i18n="lockTitle">Enter PIN</h2>
+    <div class="pin-dots" id="pinDots"><span></span><span></span><span></span><span></span></div>
+    <div class="pin-pad">
+      <button class="pin-key" data-key="1">1</button>
+      <button class="pin-key" data-key="2">2</button>
+      <button class="pin-key" data-key="3">3</button>
+      <button class="pin-key" data-key="4">4</button>
+      <button class="pin-key" data-key="5">5</button>
+      <button class="pin-key" data-key="6">6</button>
+      <button class="pin-key" data-key="7">7</button>
+      <button class="pin-key" data-key="8">8</button>
+      <button class="pin-key" data-key="9">9</button>
+      <button class="pin-key ghost" data-key="fp">👆</button>
+      <button class="pin-key" data-key="0">0</button>
+      <button class="pin-key ghost" data-key="del">⌫</button>
+    </div>
+    <p class="pin-error" id="pinError"></p>
+  </div>
+</div>
+
+<div id="app" class="app hidden">
+
+  <!-- ===== TOP BAR ===== -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <span class="topbar-mark">⚙</span>
+      <div class="topbar-title" id="screenTitle" data-i18n="navHome">Equipment Management</div>
+    </div>
+    <button class="icon-btn" id="globalSearchBtn" aria-label="Search">🔍</button>
+  </header>
+
+  <main class="screen-container" id="screenContainer">
+
+    <!-- ===== HOME ===== -->
+    <section class="screen active" id="screen-home">
+      <div class="trial-banner" id="trialBanner"></div>
+      <div class="section-row">
+        <h3 data-i18n="categoriesLabel">Categories</h3>
+      </div>
+      <div class="category-grid" id="categoryGrid"></div>
+
+      <div class="section-row" style="margin-top:28px;">
+        <h3 data-i18n="upcomingLabel">Needs Attention</h3>
+        <span class="link-btn" data-nav="reminder" data-i18n="viewAll">View all</span>
+      </div>
+      <div class="mini-list" id="homeAttentionList"></div>
+    </section>
+
+    <!-- ===== HISTORY ===== -->
+    <section class="screen" id="screen-history">
+      <div class="search-bar">
+        <input type="text" id="historySearch" placeholder="Search equipment, brand, serial..." data-i18n-ph="searchPlaceholder">
+      </div>
+      <div class="filter-row">
+        <select id="filterCategory"><option value="" data-i18n="allCategories">All Categories</option></select>
+        <select id="filterBrand"><option value="" data-i18n="allBrands">All Brands</option></select>
+        <input type="date" id="filterDate">
+        <button class="chip-btn" id="clearFilters" data-i18n="clear">Clear</button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </section>
+
+    <!-- ===== REMINDER ===== -->
+    <section class="screen" id="screen-reminder">
+      <div class="reminder-tabs">
+        <button class="rtab active" data-rtab="all" data-i18n="all">All</button>
+        <button class="rtab" data-rtab="warranty" data-i18n="warranty">Warranty</button>
+        <button class="rtab" data-rtab="service" data-i18n="service">Service</button>
+      </div>
+      <div class="reminder-list" id="reminderList"></div>
+    </section>
+
+    <!-- ===== REPORT ===== -->
+    <section class="screen" id="screen-report">
+      <div class="summary-grid" id="summaryGrid"></div>
+
+      <div class="section-row" style="margin-top:8px;">
+        <h3 data-i18n="purchaseReport">Purchase Report</h3>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="purchaseTable">
+          <thead><tr>
+            <th data-i18n="colName">Equipment</th><th data-i18n="colDate">Purchase Date</th>
+            <th data-i18n="colPrice">Price</th><th data-i18n="colWarranty">Warranty Expiry</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="section-row" style="margin-top:22px;">
+        <h3 data-i18n="serviceReport">Service Report</h3>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="serviceTable">
+          <thead><tr>
+            <th data-i18n="colName">Equipment</th><th data-i18n="colLastService">Last Service</th>
+            <th data-i18n="colNextService">Next Service</th><th data-i18n="colCost">Cost</th><th data-i18n="colStatus">Status</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="report-actions">
+        <button class="btn btn-outline" id="btnExportPdf" data-i18n="exportPdf">Export PDF</button>
+        <button class="btn btn-outline" id="btnPrint" data-i18n="print">Print</button>
+        <button class="btn btn-outline" id="btnShareGeneric" data-i18n="share">Share</button>
+      </div>
+
+      <div class="whatsapp-card">
+        <h4 data-i18n="waTitle">Share Complete Report via WhatsApp</h4>
+        <input type="tel" id="waNumber" placeholder="e.g. 8801XXXXXXXXX" data-i18n-ph="waPlaceholder">
+        <div class="input-row">
+          <button class="btn btn-whatsapp" id="btnWhatsApp">📤 <span data-i18n="waButton">Share via WhatsApp</span></button>
+          <button class="btn btn-sms" id="btnSms">✉️ <span data-i18n="smsButton">Share via SMS</span></button>
+        </div>
+        <p class="sms-note" data-i18n="smsNote">Both buttons open the app with the number and message already filled in — you just tap Send once. Fully automatic sending isn't allowed by WhatsApp or mobile networks for security reasons.</p>
+      </div>
+    </section>
+
+    <!-- ===== SETTINGS ===== -->
+    <section class="screen" id="screen-settings">
+
+      <div class="settings-card">
+        <h4 data-i18n="licenseTitle">License</h4>
+        <div class="license-row">
+          <div>
+            <div class="license-status" id="licenseStatus" data-i18n="trialVersion">Trial Version</div>
+            <div class="license-days" id="licenseDays">-- days remaining</div>
+          </div>
+          <button class="btn btn-primary btn-sm" id="btnActivate" data-i18n="activateNow">Activate Now</button>
+        </div>
+        <div class="activate-box hidden" id="activateBox">
+          <input type="text" id="licenseKeyInput" placeholder="Enter license key" data-i18n-ph="licenseKeyPh">
+          <button class="btn btn-primary btn-sm" id="btnSubmitKey" data-i18n="submit">Submit</button>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <h4 data-i18n="languageTitle">Language</h4>
+        <div class="lang-toggle">
+          <button class="lang-btn" data-lang="en">English</button>
+          <button class="lang-btn active" data-lang="bn">বাংলা</button>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <h4 data-i18n="securityTitle">Security</h4>
+        <div class="switch-row">
+          <span data-i18n="fingerprintUnlock">Fingerprint Unlock</span>
+          <label class="switch"><input type="checkbox" id="toggleFingerprint"><span class="slider"></span></label>
+        </div>
+        <div class="switch-row">
+          <span data-i18n="pinLock">PIN Lock</span>
+          <label class="switch"><input type="checkbox" id="togglePin"><span class="slider"></span></label>
+        </div>
+        <div class="pin-setup hidden" id="pinSetup">
+          <input type="password" maxlength="4" inputmode="numeric" id="newPinInput" placeholder="Set 4-digit PIN" data-i18n-ph="setPinPh">
+          <button class="btn btn-primary btn-sm" id="btnSavePin" data-i18n="save">Save</button>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <h4 data-i18n="backupTitle">Backup &amp; Restore</h4>
+        <div class="switch-row">
+          <span data-i18n="autoBackup">Auto Backup</span>
+          <label class="switch"><input type="checkbox" id="toggleAutoBackup"><span class="slider"></span></label>
+        </div>
+        <div class="btn-pair">
+          <button class="btn btn-outline btn-sm" id="btnBackupNow" data-i18n="backupNow">Backup Now</button>
+          <button class="btn btn-outline btn-sm" id="btnRestore" data-i18n="restoreBackup">Restore Backup</button>
+        </div>
+        <input type="file" id="restoreFileInput" accept="application/json" class="hidden">
+      </div>
+
+      <div class="settings-card">
+        <h4 data-i18n="supportTitle">Support</h4>
+        <p class="support-name">Md Mehidi Hasan</p>
+        <p class="support-phone">01723500365</p>
+        <div class="btn-pair">
+          <a class="btn btn-outline btn-sm" id="btnCall" href="tel:01723500365" data-i18n="callNow">Call Now</a>
+          <a class="btn btn-whatsapp btn-sm" id="btnWaSupport" target="_blank" data-i18n="waMessage">WhatsApp Message</a>
+        </div>
+      </div>
+
+      <div class="settings-card" style="padding:10px 12px;">
+        <h4 data-i18n="dashboardTitle" style="margin:0 0 6px; font-size:12px;">Dashboard</h4>
+        <canvas id="chartCategory" height="90"></canvas>
+        <canvas id="chartMonthly" height="90" style="margin-top:8px;"></canvas>
+      </div>
+
+      <p class="app-version">Equipment Maintenance Manager · v1.0.0</p>
+    </section>
+
+  </main>
+
+  <!-- ===== BOTTOM NAV ===== -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-nav="home"><span class="nav-icon">🏠</span><span data-i18n="navHomeShort">Home</span></button>
+    <button class="nav-btn" data-nav="history"><span class="nav-icon">🕘</span><span data-i18n="navHistory">History</span></button>
+    <button class="nav-btn" data-nav="reminder"><span class="nav-icon">🔔</span><span data-i18n="navReminder">Reminder</span></button>
+    <button class="nav-btn" data-nav="report"><span class="nav-icon">📊</span><span data-i18n="navReport">Report</span></button>
+    <button class="nav-btn" data-nav="settings"><span class="nav-icon">⚙️</span><span data-i18n="navSettings">Settings</span></button>
+  </nav>
+</div>
+
+<!-- ===== EQUIPMENT FORM MODAL ===== -->
+<div class="modal-backdrop hidden" id="equipmentModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h3 id="equipmentModalTitle" data-i18n="addEquipment">Add Equipment</h3>
+      <button class="icon-btn" id="closeEquipmentModal">✕</button>
+    </div>
+    <div class="modal-body" id="equipmentFormBody">
+      <label data-i18n="fieldCategory">Category</label>
+      <select id="fEquipCategory"></select>
+
+      <label data-i18n="fieldName">Equipment Name</label>
+      <input type="text" id="fName" data-i18n-ph="fieldNamePh">
+
+      <label data-i18n="fieldPurchaseCompanyName">Purchase Company Name</label>
+      <input type="text" id="fPurchaseCompanyName">
+
+      <label data-i18n="fieldPurchaseCompanyAddress">Purchase Company Address</label>
+      <input type="text" id="fPurchaseCompanyAddress">
+
+      <label data-i18n="fieldPurchaseCompanyMobile">Purchase Company Mobile Number</label>
+      <input type="tel" id="fPurchaseCompanyMobile">
+
+      <label data-i18n="fieldBrand">Brand</label>
+      <input type="text" id="fBrand">
+
+      <label data-i18n="fieldModel">Model</label>
+      <input type="text" id="fModel">
+
+      <label data-i18n="fieldSerial">Serial Number</label>
+      <div class="input-with-btn">
+        <input type="text" id="fSerial">
+        <button class="btn btn-outline btn-sm" id="btnScan" type="button">📷 <span data-i18n="scan">Scan</span></button>
+      </div>
+
+      <label data-i18n="fieldLocation">Location</label>
+      <input type="text" id="fLocation">
+
+      <div class="divider"></div>
+
+      <label data-i18n="fieldInstallDate">Installation Date</label>
+      <input type="date" id="fInstallDate">
+
+      <label data-i18n="fieldPurchaseDate">Purchase Date</label>
+      <input type="date" id="fPurchaseDate">
+
+      <label data-i18n="fieldPurchasePrice">Purchase Price</label>
+      <input type="number" id="fPurchasePrice" min="0" step="0.01">
+
+      <label data-i18n="fieldWarranty">Warranty</label>
+      <div class="input-row">
+        <input type="number" id="fWarrantyValue" min="0" style="flex:1">
+        <select id="fWarrantyUnit" style="flex:1">
+          <option value="months" data-i18n="months">Months</option>
+          <option value="years" data-i18n="years">Years</option>
+        </select>
+      </div>
+
+      <label data-i18n="fieldWarrantyExpiry">Warranty Expiry Date (Auto)</label>
+      <input type="text" id="fWarrantyExpiry" disabled>
+
+      <label data-i18n="fieldServiceInterval">Service Interval (Months)</label>
+      <input type="number" id="fServiceInterval" min="0">
+
+      <label data-i18n="fieldServiceHolderName">Service Holder Name</label>
+      <input type="text" id="fServiceHolderName">
+
+      <label data-i18n="fieldServiceHolderMobile">Service Holder Mobile Number</label>
+      <input type="tel" id="fServiceHolderMobile">
+
+      <label data-i18n="fieldNextService">Next Service Date (Auto)</label>
+      <input type="text" id="fNextService" disabled>
+
+      <div class="divider"></div>
+
+      <label data-i18n="fieldPhoto">Equipment Photo</label>
+      <div class="photo-row">
+        <img id="fPhotoPreview" class="photo-preview hidden">
+        <div class="photo-buttons">
+          <label class="btn btn-outline btn-sm"><span data-i18n="takePhoto">Take Photo</span><input type="file" accept="image/*" capture="environment" id="fPhotoCapture" class="hidden"></label>
+          <label class="btn btn-outline btn-sm"><span data-i18n="uploadPhoto">Upload Photo</span><input type="file" accept="image/*" id="fPhotoUpload" class="hidden"></label>
+        </div>
+      </div>
+
+      <label data-i18n="fieldReceipt">Purchase Receipt</label>
+      <div class="photo-row">
+        <img id="fReceiptPreview" class="photo-preview hidden">
+        <div class="photo-buttons">
+          <label class="btn btn-outline btn-sm"><span data-i18n="takePhoto">Take Photo</span><input type="file" accept="image/*" capture="environment" id="fReceiptCapture" class="hidden"></label>
+          <label class="btn btn-outline btn-sm"><span data-i18n="uploadReceipt">Upload Receipt</span><input type="file" accept="image/*" id="fReceiptUpload" class="hidden"></label>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <label data-i18n="fieldRemark">Remark / Note</label>
+      <textarea id="fRemark" rows="3" data-i18n-ph="fieldRemarkPh" style="width:100%; border:1px solid var(--cream-200); background:var(--cream-50); border-radius:var(--radius-sm); padding:12px 14px; font-size:13.5px; color:var(--ink-900); font-family:inherit; resize:vertical;"></textarea>
+
+      <div class="divider"></div>
+      <label data-i18n="fieldLogService">Log a Service (optional)</label>
+      <div class="input-row">
+        <input type="date" id="fServiceDate" style="flex:1">
+        <input type="number" id="fServiceCost" placeholder="Cost" min="0" style="flex:1">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-danger" id="btnDeleteEquip" data-i18n="delete">Delete</button>
+      <button class="btn btn-ghost" id="btnCancelEquip" data-i18n="cancel">Cancel</button>
+      <button class="btn btn-primary" id="btnSaveEquip" data-i18n="save">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ADD CATEGORY MODAL ===== -->
+<div class="modal-backdrop hidden" id="categoryModal">
+  <div class="modal-sheet small">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h3 data-i18n="addCategory">Add Category</h3>
+      <button class="icon-btn" id="closeCategoryModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <label data-i18n="categoryName">Category Name</label>
+      <input type="text" id="fCategoryName">
+      <label data-i18n="categoryIcon">Icon</label>
+      <div class="icon-picker" id="iconPicker"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="btnCancelCategory" data-i18n="cancel">Cancel</button>
+      <button class="btn btn-primary" id="btnSaveCategory" data-i18n="save">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CATEGORY EQUIPMENT LIST MODAL ===== -->
+<div class="modal-backdrop hidden" id="categoryListModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h3 id="categoryListTitle">Category</h3>
+      <button class="icon-btn" id="closeCategoryListModal">✕</button>
+    </div>
+    <div class="modal-body" id="categoryListBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" id="btnAddEquipInCategory" data-i18n="addEquipment">+ Add Equipment</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== GLOBAL SEARCH MODAL ===== -->
+<div class="modal-backdrop hidden" id="searchModal">
+  <div class="modal-sheet small">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h3 data-i18n="globalSearch">Global Search</h3>
+      <button class="icon-btn" id="closeSearchModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="text" id="globalSearchInput" data-i18n-ph="searchPlaceholder2">
+      <div class="mini-list" id="globalSearchResults"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="printArea" class="hidden"></div>
+
+<script src="js/i18n.js"></script>
+<script src="js/db.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

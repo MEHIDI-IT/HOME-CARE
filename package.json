@@ -1,0 +1,20 @@
+{
+  "name": "equipment-manager",
+  "version": "1.0.0",
+  "description": "Equipment Maintenance Manager — offline-first Android app",
+  "scripts": {
+    "add:android": "npx cap add android",
+    "sync": "npx cap sync android",
+    "open:android": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/local-notifications": "^6.1.0",
+    "@capacitor-community/sqlite": "^6.0.2",
+    "@aparajita/capacitor-biometric-auth": "^7.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
